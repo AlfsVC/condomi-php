@@ -2,6 +2,6 @@ vendor
 docker
 mysql_data
 Dockerfile
-Dockerfile.prod
+Dockerfile.production
 docker-compose.yml
-docker-compose.prod.yml
+docker-compose.production.yml

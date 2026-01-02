@@ -14,11 +14,10 @@ return new class extends Migration
         Schema::create('motivo', function (Blueprint $table) {
             $table->id('id_motivo');
             $table->string('descripcion', 20);
- 
-        // Columnas por default
+             
             $table->unsignedBigInteger('id_usuario_registro')->nullable()->index();
             $table->unsignedBigInteger('id_usuario_modificacion')->nullable()->index();
-            $table->timestamps();// crea create_at y tambien update_at
+            $table->timestamps();
         });
     }
 

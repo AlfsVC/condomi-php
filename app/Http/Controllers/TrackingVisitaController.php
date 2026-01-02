@@ -19,8 +19,8 @@ class TrackingVisitaController extends Controller
         return ApiResponse::success('ok', Response::HTTP_OK, $visitantes);*/
         $tracking_visita = TrackingVisita::select(
             'tracking_visita.*',
-            'solicitud_visita.*')
-        ->join('solicitud_visita', 'solicitud_visita.id_solicitud_visita', '=', 'tracking_visita.id_solicitud_visita')->get();
+            'visita.*')
+        ->join('visita', 'visita.id_visita', '=', 'tracking_visita.id_visita')->get();
         return ApiResponse::success('ok', Response::HTTP_OK, $tracking_visita);
     }
     
@@ -31,7 +31,7 @@ class TrackingVisitaController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'estado' => 'required|string|max:20',
-            'id_solicitud_visita' => 'required|numeric|gt:0',
+            'id_visita' => 'required|numeric|gt:0',
         ]);
 
         if ($validator->fails()) {
@@ -47,7 +47,7 @@ class TrackingVisitaController extends Controller
      */
     public function show($id)
     {
-        $tracking_visita = TrackingVisita::with('tipo_documento', 'createdBy', 'updatedBy')->findOrFail($id);
+        $tracking_visita = TrackingVisita::findOrFail($id);
         return ApiResponse::success('ok', Response::HTTP_OK, $tracking_visita);
     }
 
@@ -60,7 +60,7 @@ class TrackingVisitaController extends Controller
 
         $validator = Validator::make($request->all(), [
             'estado' => 'required|string|max:20',
-            'id_solicitud_visita' => 'required|numeric|gt:0',
+            'id_visita' => 'required|numeric|gt:0',
         ]);
 
         if ($validator->fails()) {

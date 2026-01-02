@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Models\Usuario;
 use App\Models\Persona;
-use App\Models\Permiso;
+use App\Models\PermisoUsuario;
 use App\Http\Response\ApiResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Validator;
@@ -28,10 +28,10 @@ class UsuarioController extends Controller
             'persona.nombres AS nombres',
             'persona.apellidos AS apellidos',
             'persona.nro_documento AS nro_documento',
-            'tipo_usuario.descripcion AS tipo_usuario',
+            'perfil.descripcion AS perfil',
             'tipo_documento.descripcion AS tipo_documento')
         ->join('persona', 'persona.id_persona', '=', 'usuario.id_persona')
-        ->join('tipo_usuario', 'tipo_usuario.id_tipo_usuario', '=', 'usuario.id_tipo_usuario')
+        ->join('perfil', 'perfil.id_perfil', '=', 'usuario.id_perfil')
         ->join('tipo_documento', 'tipo_documento.id_tipo_documento', '=', 'persona.id_tipo_documento');
         
         if ($request->id_persona) {
@@ -52,7 +52,7 @@ class UsuarioController extends Controller
             'id_persona' => 'required|numeric|gt:0|unique:usuario',
             'correo' => 'required|email|max:50|unique:usuario',
             'clave' => 'required|string|min:5|max:20|confirmed',
-            'id_tipo_usuario' => 'required|numeric|gt:0'
+            'id_perfil' => 'required|numeric|gt:0'
         ], getMessageApi());
         
         $validator->setAttributeNames([            
@@ -77,7 +77,7 @@ class UsuarioController extends Controller
                         'updated_at'=> now()
                     ];
                 }
-                Permiso::insert($dataPermiso);
+                PermisoUsuario::insert($dataPermiso);
             }
         DB::commit();
 
@@ -97,7 +97,7 @@ class UsuarioController extends Controller
             'correo' => [
                 'required', 'email', 'max:50', \Illuminate\Validation\Rule::unique('usuario')->ignore($usuario)
             ],
-            'id_tipo_usuario' => 'required|numeric|gt:0'
+            'id_perfil' => 'required|numeric|gt:0'
         ];
 
 
@@ -118,7 +118,7 @@ class UsuarioController extends Controller
         DB::beginTransaction();
             $dataUpdate = [
                 'correo' => $request->correo,
-                'id_tipo_usuario' => $request->id_tipo_usuario
+                'id_perfil' => $request->id_perfil
             ];
             
             if (strlen($request->clave) > 0) {
@@ -126,7 +126,7 @@ class UsuarioController extends Controller
             }
 
             $usuario->update($dataUpdate);
-            Permiso::where('id_usuario', '=', $usuario->id_usuario)->delete();
+            PermisoUsuario::where('id_usuario', '=', $usuario->id_usuario)->delete();
 
             if (isset($request->permiso) && count($request->permiso) > 0) {
                 $dataPermiso = [];
@@ -138,7 +138,7 @@ class UsuarioController extends Controller
                         'updated_at'=> now()
                     ];
                 }
-                Permiso::insert($dataPermiso);
+                PermisoUsuario::insert($dataPermiso);
             }
         DB::commit();
         

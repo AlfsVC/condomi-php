@@ -42,6 +42,27 @@ class VisitanteController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+    // public function store(Request $request)
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'id_tipo_documento' => 'required|numeric|gt:0',
+    //         'nro_documento' => 'required|string|max:20|unique:visitante',
+    //         'nombres' => 'required|string|max:50',
+    //         'apellidos' => 'required|string|max:50',
+    //     ], getMessageApi());
+        
+    //     $validator->setAttributeNames([            
+    //         'id_tipo_documento' => 'tipo documento',
+    //         'id_propiedad' => 'propiedad'
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return ApiResponse::error('Error de validación', Response::HTTP_UNPROCESSABLE_ENTITY, $validator->errors());
+    //     }
+
+    //     $visitante = Visitante::create($request->all());
+    //     return ApiResponse::success('Se registro exitosamente', Response::HTTP_CREATED, $visitante);
+    // }
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -49,20 +70,34 @@ class VisitanteController extends Controller
             'nro_documento' => 'required|string|max:20|unique:visitante',
             'nombres' => 'required|string|max:50',
             'apellidos' => 'required|string|max:50',
+            'foto' => 'nullable|file|mimetypes:image/jpeg,image/png,image/jpg,image/x-png,image/webp|max:2048', 
         ], getMessageApi());
-        
-        $validator->setAttributeNames([            
+
+        $validator->setAttributeNames([
             'id_tipo_documento' => 'tipo documento',
-            'id_propiedad' => 'propiedad'
+            'id_propiedad' => 'propiedad',
         ]);
 
         if ($validator->fails()) {
             return ApiResponse::error('Error de validación', Response::HTTP_UNPROCESSABLE_ENTITY, $validator->errors());
         }
 
-        $visitante = Visitante::create($request->all());
-        return ApiResponse::success('Se registro exitosamente', Response::HTTP_CREATED, $visitante);
+        $data = $request->except('foto');
+
+        // Guardar imagen si se envió
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('public/fotos', $filename); // Esto guarda en storage/app/public/fotos
+            $data['foto'] = $filename; 
+        }
+        
+
+        $visitante = Visitante::create($data);
+
+        return ApiResponse::success('Se registró exitosamente', Response::HTTP_CREATED, $visitante);
     }
+
 
     /**
      * Display the specified resource.

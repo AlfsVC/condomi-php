@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tracking_visita', function (Blueprint $table) {
-            $table->id('tracking_visita');
+            $table->id('id_tracking_visita');
             $table->unsignedBigInteger('id_visita');
-            $table->string('estado', 20);
+            $table->string('estado', 20)->default('pendiente');
             
             // Columnas por default
             $table->unsignedBigInteger('id_usuario_registro')->nullable()->index();

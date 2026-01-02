@@ -10,6 +10,7 @@ use App\Models\Usuario;
 use App\Models\Socio;
 use App\Models\DeclaracionJurada;
 use App\Http\Response\ApiResponse;
+use App\Models\PermisoUsuario;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -93,17 +94,31 @@ class InquilinoController extends Controller
         $id_usuario = getValueToken($request, 'sub');
                 
         DB::beginTransaction();
-            if (!$usuario) {
-                $usuario = Usuario::create([
-                    'correo' => $request->correo,
-                    'clave' => $claveRandom,
-                    'id_persona' => $id_persona,
-                    'id_tipo_usuario' => 3
-                ]);
-                $sentEmail = true;
-            }
 
-            $socio = Socio::where('id_usuario', '=', $id_usuario)->firstOrFail();
+        if (!$usuario) {
+            // Crear usuario
+            $usuario = Usuario::create([
+                'correo' => $request->correo,
+                'clave' => $claveRandom,
+                'id_persona' => $id_persona,
+                'id_perfil' => 3
+            ]);
+            
+            // Asignar solo el permiso con id_menu 20
+            $dataPermiso = [
+                'id_usuario' => $usuario->id_usuario,
+                'id_menu' => 20, // Solo el permiso 20
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+            
+            // Insertar el permiso
+            PermisoUsuario::insert($dataPermiso);
+
+            $sentEmail = true;
+        }
+
+        $socio = Socio::where('id_usuario', '=', $id_usuario)->firstOrFail();
             
             $declaracionjurada = DeclaracionJurada::where([
                 ['id_propiedad' , '=', $request->id_propiedad],
@@ -119,6 +134,17 @@ class InquilinoController extends Controller
         if ($sentEmail) {
             $html = generarHtmlCorreo($request->correo, $claveRandom);
             $rstSendEmail = sendEmail('alfonsovegacelis6@gmail.com', 'BIENVENIDO A CONDOMIPRO', $html, '', [$request->correo], []);
+
+            $rstSendEmail = (array) $rstSendEmail;
+
+            if ($rstSendEmail['success'] ?? false) {
+                return ApiResponse::success('Inquilino registrado y correo enviado', Response::HTTP_CREATED, $inquilino);
+            } else {
+                return ApiResponse::success('Inquilino registrado, pero el correo no pudo enviarse', Response::HTTP_CREATED, [
+                    'inquilino' => $inquilino,
+                    'error_email' => $rstSendEmail['message'] ?? 'Error desconocido al enviar el correo'
+                ]);
+            }
         }
 
         return ApiResponse::success('Se registro exitosamente', Response::HTTP_CREATED, $inquilino);
@@ -145,7 +171,7 @@ class InquilinoController extends Controller
         ->join('distrito', 'distrito.id_distrito', '=', 'persona.id_distrito')
         ->join('provincia', 'provincia.id_provincia', '=', 'distrito.id_provincia')
         ->join('departamento', 'departamento.id_departamento', '=', 'distrito.id_departamento')
-        >where('inquilino.id_inquilino', '=', $id)->get();
+        ->where('inquilino.id_inquilino', '=', $id)->get();
 
         return ApiResponse::success('ok', Response::HTTP_OK, $inquilino);
     }

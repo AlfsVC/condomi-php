@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Socio;
 use App\Models\Persona;
 use App\Models\Usuario;
-use App\Models\Permiso;
 use App\Http\Response\ApiResponse;
+use App\Models\PermisoUsuario;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +87,7 @@ class SocioController extends Controller
                     'correo' => $request->correo,
                     'clave' => $claveRandom,
                     'id_persona' => $id_persona,
-                    'id_tipo_usuario' => 2
+                    'id_perfil' => 3
                 ]);
 
                 $id_usuario = $usuario->id_usuario;
@@ -103,7 +103,7 @@ class SocioController extends Controller
                         'updated_at'=> now()
                     ];
                 }
-                Permiso::insert($dataPermiso);
+                PermisoUsuario::insert($dataPermiso);
 
                 $sentEmail = true;
             }
@@ -114,8 +114,21 @@ class SocioController extends Controller
         if ($sentEmail) {
             $html = generarHtmlCorreo($request->correo, $claveRandom);
             $rstSendEmail = sendEmail('alfonsovegacelis6@gmail.com', 'BIENVENIDO A CONDOMIPRO', $html, '', [$request->correo], []);
-            // return $rstSendEmail;
+            
+            // Convertir el objeto a un arreglo
+            $rstSendEmail = (array) $rstSendEmail;
+            
+            // Validar si el correo se envió correctamente
+            if ($rstSendEmail['success'] ?? false) {
+                return ApiResponse::success('Socio registrado y correo enviado', Response::HTTP_CREATED, $socio);
+            } else {
+                return ApiResponse::success('Socio registrado, pero el correo no pudo enviarse', Response::HTTP_CREATED, [
+                    'socio' => $socio,
+                    'error_email' => $rstSendEmail['message'] ?? 'Error desconocido al enviar el correo'
+                ]);
+            }
         }
+          
                 
         return ApiResponse::success('Se registro exitosamente', Response::HTTP_CREATED, $socio);
     }
@@ -200,12 +213,12 @@ class SocioController extends Controller
         $socio = Socio::findOrFail($id);
         $id_usuario = $socio->id_usuario;
         $usuario = Usuario::where('id_usuario', $id_usuario)->first();
-        $permisos = Permiso::where('id_usuario', $id_usuario)->get();
+        $permisos = PermisoUsuario::where('id_usuario', $id_usuario)->get();
         
         DB::beginTransaction();
             $socio->delete();
             if (count($permisos) > 0) {
-                Permiso::where('id_usuario', $id_usuario)->delete();
+                PermisoUsuario::where('id_usuario', $id_usuario)->delete();
             }
             if ($usuario) { $usuario->delete(); }
         DB::commit();

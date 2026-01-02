@@ -180,7 +180,7 @@ function generarClaveRandom($longitud = 10) {
     $claveAleatoria = '';
 
     for ($i = 0; $i < $longitud; $i++) {
-        $caracter = $caracteres[rand(0, strlen($caracteres) - 1)];
+        $caracter = $caracteres[random_int(0, strlen($caracteres) - 1)];
         $claveAleatoria .= $caracter;
     }
 

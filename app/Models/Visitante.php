@@ -11,6 +11,6 @@ class Visitante extends Model
 
     protected $table = 'visitante';
     protected $primaryKey = 'id_visitante';
-    protected $fillable = ['nombres', 'apellidos', 'nro_documento', 'telefono', 'correo', 'id_tipo_documento'];
+    protected $fillable = ['nombres', 'apellidos', 'nro_documento', 'telefono', 'correo', 'foto','id_tipo_documento'];
      
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RecepcionVisitaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,8 @@ Route::post('logout', [App\Http\Controllers\AutenticarController::class, 'logout
 Route::post('new_token', [App\Http\Controllers\AutenticarController::class, 'new_token']);
 Route::post('decode_token', [App\Http\Controllers\AutenticarController::class, 'decode_token']);
 
+
+
 Route::group(['middleware' => ['jwt.verify']], function() {
     // Route::get('usuario', [App\Http\Controllers\UsuarioController::class, 'index']);
     Route::get('departamento', [App\Http\Controllers\DepartamentoController::class, 'index']);
@@ -34,7 +37,7 @@ Route::group(['middleware' => ['jwt.verify']], function() {
     Route::get('distrito/{id_provincia}/{id_departamento}', [App\Http\Controllers\DistritoController::class, 'index']);        
    
     Route::apiResource('usuarios', App\Http\Controllers\UsuarioController::class);
-    Route::get('usuarios/{id_usuario}/permisos', [App\Http\Controllers\PermisoController::class, 'permissionByUser']);
+    Route::get('usuarios/{id_usuario}/permisos', [App\Http\Controllers\PermisoUsuarioController::class, 'permissionByUser']);
     
     Route::apiResource('socio', App\Http\Controllers\SocioController::class);
     Route::apiResource('persona', App\Http\Controllers\PersonaController::class);    
@@ -62,7 +65,16 @@ Route::group(['middleware' => ['jwt.verify']], function() {
     Route::apiResource('motivo', App\Http\Controllers\MotivoController::class);
     Route::apiResource('visitante', App\Http\Controllers\VisitanteController::class);
     Route::apiResource('visita', App\Http\Controllers\VisitaController::class);
+    Route::get('/recepcion/rostros', [RecepcionVisitaController::class, 'obtenerRostros']);
+    Route::get('/foto-visitante/{id}', [RecepcionVisitaController::class, 'obtenerFotoVisitante']);
+
+
     Route::apiResource('recepcionvisita', App\Http\Controllers\RecepcionVisitaController::class);
+    Route::post('/recepcionvisita/{recepcionvisita}/verify-face', [RecepcionVisitaController::class, 'verifyFace'])
+     ->middleware('auth:api') // Aplica tu middleware de autenticación
+     ->name('recepcionvisita.verifyFace'); // Opcional: nombrar la ruta
+    Route::post('recepcionvisita/{id}/change-state', [App\Http\Controllers\RecepcionVisitaController::class, 'changeState']);
+
     Route::apiResource('trackingvisita', App\Http\Controllers\TrackingVisitaController::class);
     Route::apiResource('modulo', App\Http\Controllers\ModuloController::class);
     Route::apiResource('menu', App\Http\Controllers\MenuController::class);
@@ -70,6 +82,9 @@ Route::group(['middleware' => ['jwt.verify']], function() {
 
     Route::apiResource('tipodocumento', App\Http\Controllers\TipoDocumentoController::class);
     Route::apiResource('tipopersona', App\Http\Controllers\TipoPersonaController::class);
-    Route::apiResource('tipousuario', App\Http\Controllers\TipoUsuarioController::class);
+    // Route::apiResource('tipousuario', App\Http\Controllers\TipoUsuarioController::class);
     Route::apiResource('tipocomprobante', App\Http\Controllers\TipoComprobanteController::class);
+    Route::apiResource('perfil', App\Http\Controllers\PerfilController::class);
+    Route::get('perfil/{id_perfil}/permisos', [App\Http\Controllers\PerfilController::class, 'listPermisos']);
+    Route::put('perfil/{id_perfil}/toggle-active', [App\Http\Controllers\PerfilController::class, 'toggleActive']);
 });

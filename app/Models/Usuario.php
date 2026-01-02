@@ -12,7 +12,7 @@ class Usuario extends Authenticatable implements JWTSubject
     
     protected $table = 'usuario';
     protected $primaryKey = 'id_usuario';
-    protected $fillable = ['correo', 'clave', 'flag_activo','id_persona', 'id_tipo_usuario'];
+    protected $fillable = ['correo', 'clave', 'flag_activo','id_persona', 'id_perfil'];
 
     protected $hidden = ['clave'];
     

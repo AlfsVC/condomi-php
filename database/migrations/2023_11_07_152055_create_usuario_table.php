@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('clave');
             $table->boolean('flag_activo')->default(1);
             $table->unsignedBigInteger('id_persona')->unique();
-            $table->unsignedBigInteger('id_tipo_usuario');
+            $table->unsignedBigInteger('id_perfil');
             
              // Columnas por default
             $table->unsignedBigInteger('id_usuario_registro')->nullable()->index();
@@ -26,7 +26,7 @@ return new class extends Migration
 
             // Columnas relacionadas
             $table->foreign('id_persona')->references('id_persona')->on('persona');
-            $table->foreign('id_tipo_usuario')->references('id_tipo_usuario')->on('tipo_usuario');
+            $table->foreign('id_perfil')->references('id_perfil')->on('perfil');
         });
     }
 

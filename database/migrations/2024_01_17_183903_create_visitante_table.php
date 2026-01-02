@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('nro_documento', 20)->unique();
             $table->string('telefono', 20)->nullable();
             $table->string('correo', 50)->nullable()->unique();
+            $table->string('foto',255);
             $table->unsignedBigInteger('id_tipo_documento');
 
             // Columnas por default
